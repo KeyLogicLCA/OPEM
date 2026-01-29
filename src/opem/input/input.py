@@ -112,17 +112,28 @@ def get_csv_input(validate_input_func):
     first_row = csv_file_array[0]
 
     i = 0
+    # The '5+1 < len(first_rows)' is looking at Field A and Field D cols.
+    # The second check, `first_row[4+i] != ""` is always true. Unused.
+    # This essentially runs for i == 0 (Default), 1 (Field A), and 2 (Field D).
     while 5+i <= len(first_row) and first_row[4+i] != "":
+        # Reset the batch list for each i.
         batch = []
         for row in csv_file_array:
             try:
                 validate_input_func(row)
             except ValueError:
                 raise ValueError("input is invalid!")
+            # NOTE: len(row) == 7; so this stops when i == 3/
+            # Kinds pointless with the while statement above
             if row[0] != "" and len(row) >= 5+i:
                 try:
+                    # Append the first four columns, then add the Default,
+                    # Location A, or Location D value (if it is a float)
                     batch.append(
-                        row[:4] + [float(row[4+i]) if isfloat(row[4+i]) else row[4+i]])
+                        row[:4] + [
+                            float(row[4+i]) if isfloat(row[4+i]) else row[4+i]
+                        ]
+                    )
                 except KeyError:
                     print(
                         f"Name {row[:4+i]} does not match expected user input.")
