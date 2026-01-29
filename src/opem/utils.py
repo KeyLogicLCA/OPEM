@@ -171,7 +171,9 @@ def initialize_from_dataclass(target, source: Dict):
                     # get a reference to the object the holds the key/value pair we want to mutate
                     if path[-1] != '':
                         ref = nested_access(
-                            dictionary=getattr(target, key), keys=path[0][0:keys_length])
+                            dictionary=getattr(target, key),
+                            keys=path[0][0:keys_length]
+                        )
                     # if not math.isnan(path[-1]):
                         ref[path[0][-1]] = path[-1]
 
@@ -202,7 +204,9 @@ def initialize_from_list(target, source: List):
                 # get a reference to the object the holds the key/value pair we want to mutate
 
                 ref = nested_access(
-                    dictionary=getattr(target, row[0]), keys=row[1:-2])
+                    dictionary=getattr(target, row[0]),
+                    keys=row[1:-2]
+                )
                 ref[row[-2]] = row[-1]
 
 
