@@ -1307,68 +1307,68 @@ class OPEM:
         default_factory=lambda: build_dict_from_defaults('Non_Combusted_Product_Emissions', 'results'))
 
 
-def run_model(input, return_dict=True):
+def run_model(data, return_dict=True):
     """This function orchestrates one or more runs of the OPEM model.
 
 
     Example:
 
-    example input #1 (dictionary holding lists of lists): 
-                { "user_input": 
-                      [["User Inputs & Results", 
+    example input data #1 (dictionary holding lists of lists):
+                { "user_input":
+                      [["User Inputs & Results",
                         "Global:", "Assay (Select Oil)", "-",
                         "Field Name B"]],
-                  "opgee_input": 
+                  "opgee_input":
                       [["User Inputs & Results", "Global:", "Gas Production Volume (MCFD)", "-", 600000],
                        ["User Inputs & Results", "Global:", "Oil Production Volume (BOED)", "-", 100000]]
-                  "product_slate": 
-                      [["volume_flow_bbl", "Barrels of Crude per Day", "Flow", 84851.48652], 
-                       ["volume_flow_bbl", "Gasoline", "Flow", 14386.84259], 
-                       ["volume_flow_bbl", "Jet Fuel", "Flow", 30485.5812], 
+                  "product_slate":
+                      [["volume_flow_bbl", "Barrels of Crude per Day", "Flow", 84851.48652],
+                       ["volume_flow_bbl", "Gasoline", "Flow", 14386.84259],
+                       ["volume_flow_bbl", "Jet Fuel", "Flow", 30485.5812],
                        ["volume_flow_bbl", "Diesel", "Flow", 19011.05842]],
                         ... }
 
-        example input #2 (dictionary holding dictionaries): 
+        example input data #2 (dictionary holding dictionaries):
                 {"user_input": {("User Inputs & Results", "Global:", "Assay (Select Oil)", "-"): "Field Name B"},
                  "opgee_input": {("User Inputs & Results", "Global:", "Gas Production Volume (MCFD)", "-"): 600000,
                         ("User Inputs & Results", "Global:", "Oil Production Volume (BOED)", "-"): 100000,
-                 "product_slate": {("volume_flow_bbl", "Barrels of Crude per Day", "Flow"): 84851.48652, 
-                        ("volume_flow_bbl", "Gasoline", "Flow"): 14386.84259, 
-                        ("volume_flow_bbl", "Jet Fuel", "Flow"): 30485.5812, 
+                 "product_slate": {("volume_flow_bbl", "Barrels of Crude per Day", "Flow"): 84851.48652,
+                        ("volume_flow_bbl", "Gasoline", "Flow"): 14386.84259,
+                        ("volume_flow_bbl", "Jet Fuel", "Flow"): 30485.5812,
                         ("volume_flow_bbl", "Diesel", "Flow"): 19011.05842,
                         ... }
 
     Args:
-        input (list/dict): Either a single dictionary of input parameters, or a list of 
-                           dictionaries, each one of which holds input parameters for one 
+        data (list/dict): Either a single dictionary of input parameters, or a list of
+                           dictionaries, each one of which holds input parameters for one
                            run of the model. The input dictionaries must contain a key "user_input"
                            and may also contain keys "opgee_input" and "product_slate". The value for
                            each key may be either a dictionary or a list of lists. If it is a dictionary,
-                           the keys must be tuples of strings which name the input parameter (refer to opem_input.csv and product_slate_input.csv 
-                           to find the sequence of strings for each parmeter). 
-                           If the value is a list of lists, each list represents one row of input; the first elements 
+                           the keys must be tuples of strings which name the input parameter (refer to opem_input.csv and product_slate_input.csv
+                           to find the sequence of strings for each parmeter).
+                           If the value is a list of lists, each list represents one row of input; the first elements
                            of the list must be the string names and the last element is the value of the input parameter.
 
-                           OPGEE input parameters may be included with "user_input" values. In this case 
+                           OPGEE input parameters may be included with "user_input" values. In this case
                            the "opgee_input" should be omitted.
 
                            The "product_slate" key should provide complete product slate information for a single product (see product_slate_input.csv).
-                           If the "product_slate" key is omitted the program will use the value of the "Assay (Select Oil)" key under "user_input" to 
-                           look up the product slate in an internal csv file. If both are provided the value of "Assay (Select Oil)" will be ignored. 
-                           Omitting both "product_slate" and "Assay (Select Oil)" will result in an error. 
+                           If the "product_slate" key is omitted the program will use the value of the "Assay (Select Oil)" key under "user_input" to
+                           look up the product slate in an internal csv file. If both are provided the value of "Assay (Select Oil)" will be ignored.
+                           Omitting both "product_slate" and "Assay (Select Oil)" will result in an error.
 
         return_dict (bool): If true, the function will return model results in the form of a dictionary. Otherwise model results will be returned as a list of lists.
 
     Returns:
         list/dict: If a single param dictionary is passed as input,
                    the function will return either a dictionary or list of lists (controlled
-                   by the return_dict argument) containing results. If a list of 
-                   param dictionaries are passed, a list will be returned, holding 
+                   by the return_dict argument) containing results. If a list of
+                   param dictionaries are passed, a list will be returned, holding
                    results objects (dictionary or list of lists) for each set of input params.
                    See OPEM Input Output.xlsx, "Outputs" sheet, to find the name of each output.
 
     """
-    standardized_input = standardize_input(input)
+    standardized_input = standardize_input(data)
 
     run_number = 1
     if isinstance(standardized_input, dict):
@@ -1397,46 +1397,48 @@ def run_model(input, return_dict=True):
 
 def run_batch(user_input, opgee_input=None, product_slate=None, return_dict=True):
 
-    user_input = UserInput(user_input=user_input)
+    # user_in = UserInput(user_input=user_input)
+    user_in = UserInput([])
+    initialize_from_list(user_in, user_input)
     if opgee_input is not None:
         opgee_input = OpgeeInput(opgee_input=opgee_input)
     else:
-        opgee_input = OpgeeInput(opgee_input=asdict(user_input))
+        opgee_input = OpgeeInput(opgee_input=asdict(user_in))
 
     if product_slate is not None:
         print("Processing product slate . . .")
         product_slate = ProductSlate(product_slate_input=product_slate)
         print(f"Oil Name: {product_slate.product_name}")
     else:
-        print(f"Oil Name: {user_input.product_name}")
+        print(f"Oil Name: {user_in.product_name}")
         print("Fetching product slate . . .")
-        product_slate = get_product_slate_csv(user_input.product_name)
+        product_slate = get_product_slate_csv(user_in.product_name)
 
-    constants = Constants(user_input=asdict(user_input))
+    constants = Constants(user_input=asdict(user_in))
 
     print("Processing Tanker/Barge Emission Factors . . .")
 
     tanker_barge_ef = TankerBargeEF(
-        user_input=asdict(user_input), constants=constants, product_slate=product_slate)
+        user_input=asdict(user_in), constants=constants, product_slate=product_slate)
 
     print("Processing Heavy-Duty Truck Emission Factors . . .")
 
     heavy_duty_truck_ef = HeavyDutyTruckEF(
-        user_input=asdict(user_input), constants=constants)
+        user_input=asdict(user_in), constants=constants)
 
     print("Processing Rail Emission Factors . . .")
 
-    rail_ef = RailEF(user_input=asdict(user_input), constants=constants)
+    rail_ef = RailEF(user_input=asdict(user_in), constants=constants)
 
     print("Processing Pipeline Emission Factors . . .")
 
     pipeline_ef = PipelineEF(user_input=asdict(
-        user_input), constants=constants)
+        user_in), constants=constants)
 
     petrochem_ef = PetroChemEF(user_input=asdict(
-        user_input), constants=constants)
+        user_in), constants=constants)
 
-    transport_ef = TransportEF(user_input=asdict(user_input), pipeline_ef=pipeline_ef,
+    transport_ef = TransportEF(user_input=asdict(user_in), pipeline_ef=pipeline_ef,
                                rail_ef=rail_ef,
                                heavy_duty_truck_ef=heavy_duty_truck_ef,
                                tanker_barge_ef=tanker_barge_ef)
@@ -1444,10 +1446,10 @@ def run_batch(user_input, opgee_input=None, product_slate=None, return_dict=True
     print("Processing Combustion Emission Factors . . .")
 
     combustion_ef = CombustionEF(user_input=asdict(
-        user_input), constants=constants)
+        user_in), constants=constants)
 
     print("Calculating results . . .")
-    opem = OPEM(user_input=asdict(user_input), transport_ef=transport_ef,
+    opem = OPEM(user_input=asdict(user_in), transport_ef=transport_ef,
                 combustion_ef=combustion_ef, petrochem_ef=petrochem_ef, product_slate=product_slate, opgee_input=opgee_input, constants=constants)
 
     print("Model run completed.")
